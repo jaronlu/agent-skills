@@ -5,91 +5,45 @@ description: Draft repository-aware Conventional Commit messages in English or C
 
 # Git Commit
 
-## Message format
+## 1. Check repository rules
 
-Subject: `type(scope): subject`. Types: `feat`, `fix`, `docs`, `refactor`, `test`, `perf`, `style`, `chore`.
+Before drafting in either mode, check the repo's commit rules in one command instead of reading files one by one. Use any commit guidance already loaded in context. In the same command, search `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, and `.github/` for commit guidance when they are not loaded, and check whether `commitlint.config.*`, `.commitlintrc*`, or the `package.json` commitlint key exists. Hooks run at commit time, so do not read hook settings in advance. If an enforceable rule conflicts with the format or grouping below, stop and report the rule, its file, and the conflict.
 
-- Scope is required when the repo has a module, package, or area for the change. It must match an existing name: a top-level directory, or a name in a package manifest (`package.json` `name`, `go.mod` module path last segment, `Cargo.toml` `[package] name`). If no existing name fits, stop and report; never invent one.
-- Imperative mood in English, no trailing period, 50 characters or fewer when practical.
-- Body explains why or impact, and lists every detail as its own `- desc` line when the change has several distinct parts. One line per detail, with no grouping or nesting, and the list does not repeat the scope already in the subject. The `&` form is the exception: its body always lists one `- scope: desc` line per scope, in the same order as the `&` list.
-- Breaking change: `!` before `:` or a `BREAKING CHANGE:` footer.
-- Pick the message language once per run, in this order: (1) the language the user asks for in the current request; (2) a language rule in the repo's commit guidance (`AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, `.github/`); (3) the language of the user's request; (4) English. Use the same language for the subject, the body, and every commit in the run.
-- In Chinese, keep `type`, `scope`, `!`, and the format punctuation in ASCII: half-width `(`, `)`, `:` and one space after it. Do not end the subject with `。`, keep it at 25 Chinese characters or fewer, and put one space between Chinese and Latin words.
-- Answer the user, including the A/B question and the report, in the language of the user's request, whatever language the messages use.
-- Leave identifiers, file names, API names, and type names untranslated.
-- No `Co-Authored-By:`, `Signed-off-by:`, or AI attribution unless required. User instructions (CLAUDE.md, the user's own message) and runtime attribution rules take precedence over this default. If they conflict, say so in the report.
+## 2. Choose the mode and changes
 
-## One intent across scopes
+- **Draft**: Use the staged diff if present. Otherwise, review unstaged and untracked changes. Say which changes informed the draft. Leave Git state unchanged.
+- **Commit**: Use this mode when the user asks you to commit. Before changing the index, run `git rev-parse --git-path <name>` for `MERGE_HEAD`, `REBASE_HEAD`, `CHERRY_PICK_HEAD`, and `REVERT_HEAD`, and check whether each returned path exists. If any exists, report the operation and stop until the user finishes or aborts it. Read `git status --porcelain=v1` (`X` staged, `Y` unstaged, `??` untracked).
+- **Commit selection**: If all changes are staged, use the staged changes in scope. If none are staged, use all eligible changes in scope. If both sets exist, ask one question offering **A** (staged only) or **B** (all eligible in-scope changes, split into atomic commits). List every path B would add beyond A and every path it would exclude.
+- **Untracked files**: For either all-in-scope selection, include an untracked file only when an existing scope directory contains it. A scope directory is a top-level directory or package directory that exists in `HEAD`; new subdirectories under it are eligible. Untracked files at the repo root, and files under a new top-level or package directory, are excluded and listed for the user to select. Also exclude scratch or sensitive-looking paths such as `notes*`, draft `*.txt`, `*.log`, `*.tmp`, `.env*`, and `*secret*` unless the user explicitly selects them. Never commit suspected secrets. List every excluded untracked path, both in the A/B question and in the final report.
+- **Selection checks**: Preserve unrelated changes. If one file mixes unrelated intents, stop and ask about the file and those intents. If selected content contains a suspected secret, stop and report only the path and key name, with the value omitted.
 
-Use the `&` form only when the change is one intent that cannot be reverted per scope:
+## 3. Group changes and write messages
 
-- one intent: a caller and its implementation change together, or a shared interface and all of its consumers
-- independent: each scope's change works and can be reverted alone
+- **Group by intent**: Split independently revertible changes by scope. Join scopes with `&` only if the same intent must be reverted together: a caller and its implementation change together, or a shared interface and all of its consumers do. Identical edits across packages can still be independent.
+- **Subject**: Use `type(scope): subject` with `feat`, `fix`, `docs`, `refactor`, `test`, `perf`, `style`, or `chore`. A scope is required only when the change belongs to a module, package, or area of the repo; otherwise omit it. A required scope must be an existing name: a top-level directory, a `package.json` name, the last segment of the `go.mod` module path, or the `Cargo.toml` package name. Never invent one. If no existing name fits, stop and report the candidates. Mark a breaking change with `!` before `:` or a `BREAKING CHANGE:` footer.
+- **Language**: Use the first available choice from the user's explicit preference, the repo's commit language rule, the request language, and English. Use it throughout all subjects and bodies. In English, use an imperative verb, skip the trailing period, and aim for at most 50 characters. In Chinese, keep `type`, `scope`, `!`, and format punctuation in ASCII, with a space after `:`. Keep the subject at 25 Chinese characters or fewer, omit terminal `。`, and space Chinese and Latin words. Preserve identifiers, filenames, API names, and type names. Use the request language for replies and questions.
+- **Body**: Explain the reason or impact. For multiple details, write one flat line per detail without repeating the subject scope, and never drop the leading dash: every detail line must start with `- ` (a dash and a space), with no grouping or nesting. An `&` message always has one `- scope: desc` line per scope in subject order, and each of those lines also starts with `- `.
 
 ```text
-feat(common&share&tool): add shared retry
+feat(auth): add WeChat QR login
+fix(api): handle null user response
+docs: update authentication guide
+feat(api)!: remove legacy authentication
+feat(auth): 支持微信扫码登录
+
+feat(common&tool): share retry logic
+
 - common: add retry helper
-- share: route calls through it
-- tool: drop local retry
+- tool: reuse the helper
 ```
 
-If the scopes are independent, make one commit per scope. Identical text in two packages is not a reason to join them; judge by dependency.
+Write each message to a temp file outside the repo (`<msg-file>`). If commitlint is configured and installed locally, validate the file with `npx --no-install commitlint --edit <msg-file>`. Leave dependencies untouched. If commitlint or a hook rejects the message, stop and report the first failing rule and relevant output with secrets redacted. Leave hooks enabled. Delete the message file once its message is delivered or committed.
 
-## Discover commit rules first
+## 4. Commit and verify
 
-Before writing any message, in both modes, check for enforceable rules:
+Stay on the current branch, including the default branch. Branch changes, pushes, amends, rebases, hook bypasses, and signing changes require explicit user instruction.
 
-- `commitlint.config.*`, `.commitlintrc*`, or a `commitlint` key in `package.json`
-- `.husky/`, `lefthook.yml`, `.pre-commit-config.yaml`, `.gitlint`, `.githooks/`, `core.hooksPath`
-- `CONTRIBUTING.md`, `AGENTS.md`, `CLAUDE.md`, and `.github/` commit guidance, including any message language rule
-
-If commitlint is configured and installed locally, validate the draft with `npx --no-install commitlint --edit <msg-file>`. Do not install packages to run it. If a rule forbids the required format (for example, a scope-enum that excludes `&`, or a rule against splitting), stop and report the rule and the conflict. Do not silently change the format.
-
-## Modes
-
-**Message mode**: draft a message without changing Git state. Use only the staged diff as evidence. If nothing is staged, use unstaged and untracked changes as evidence, and say which set was used.
-
-**Commit mode**: create one or more atomic commits.
-
-Read `git status --porcelain=v1` before touching the index. `X` is the staged state, `Y` is the unstaged state, and `??` means untracked.
-
-Selection:
-
-- Only staged paths: commit them (option A is automatic).
-- Nothing staged, only unstaged or untracked: select all in-scope changes automatically.
-- Staged and also unstaged or untracked: ask exactly one A/B question.
-
-A/B question:
-
-- **A**: staged only.
-- **B**: all in-scope changes, atomic.
-
-In B, untracked files are included only when they sit inside an existing scope directory and do not look like scratch or secrets (names such as `notes*`, `*.txt` drafts, `*.log`, `*.tmp`, `.env*`, `*secret*`). The question must list every path that B would add, and every path B would leave out, so the user can choose. Never stage an untracked file that matches those patterns without an explicit user choice.
-
-## Safety
-
-- Never stage changes outside the selected scope.
-- Never include unrelated user changes. If one file mixes unrelated intents, pause and ask.
-- Never expose secret values. Never commit suspected secret content.
-- Commit on the current branch by default, even when it is the default branch. Do not create or switch branches unless the user explicitly asks.
-- Do not push, amend, rebase, bypass hooks, use `--no-verify`, or change signing unless the user explicitly asks.
-- Quote every `-m` argument.
-
-## Stop conditions
-
-| Condition | Action | Report |
-| --- | --- | --- |
-| `MERGE_HEAD`, `REBASE_HEAD`, or `CHERRY_PICK_HEAD` exists | Stop, change nothing | Which state is in progress and that the user must finish or abort it |
-| Suspected secret in the selected set | Stop, do not commit | File path and key name only, never the value |
-| Mixed unrelated intents in one file | Stop, ask | The file and the two intents |
-| Enforceable rule conflicts with the format | Stop | The rule file, the rule, and the conflicting format |
-| No existing scope matches | Stop | The candidate names checked |
-| Hook or commitlint rejects the message | Stop, do not bypass | The hook output, first failing rule |
-
-## Commit
-
-1. Record the staged path set for the group: `git diff --cached --name-only -z`.
-2. Commit non-interactively: `git commit -m "<subject>" -m "<body>"`. For the `&` form, always pass the body; otherwise pass it only when the body rule requires it.
-3. Read the committed paths: `git show --name-only --format= HEAD -z`.
-4. Confirm they match the recorded set. If they differ, report the mismatch and stop before the next group.
-5. Report the hash and subject.
+1. Stage only the intended group. Leave other staged content and unstaged edits untouched, including when splitting staged changes. Record the group's paths and the other staged paths from `git diff --cached --name-only -z`. The staged set must equal the two lists together.
+2. If other content is staged, commit through a temporary index so that it stays staged: copy `"$(git rev-parse --absolute-git-dir)/index"` to `"$(git rev-parse --absolute-git-dir)/index-commit-group"`, run `GIT_INDEX_FILE=<tmp> git restore --staged -- <other staged paths>`, and commit with `GIT_INDEX_FILE=<tmp>`. Never use `git commit -- <paths>` or `--only`: they commit working-tree content and include unstaged edits.
+3. Commit non-interactively with `git commit -F <msg-file>`, so the committed text is exactly what was validated. Never retype the message in `-m` arguments: shell quoting can change backticks or `$` in the body. Delete the temp index afterwards.
+4. Compare `git show --name-only --format= HEAD -z` with the group's recorded paths, and confirm that `git diff --cached --name-only -z` now lists only the other staged paths. On a mismatch, report the difference and stop before the next group. Report each created commit's hash and subject, plus every untracked path left out.
