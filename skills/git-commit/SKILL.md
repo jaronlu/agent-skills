@@ -1,6 +1,6 @@
 ---
 name: git-commit
-description: Draft repository-aware Conventional Commit messages or create atomic Git commits from staged or selected working-tree changes.
+description: Draft repository-aware Conventional Commit messages in English or Chinese, or create atomic Git commits from staged or selected working-tree changes (提交, commit message, 提交信息, 原子提交).
 ---
 
 # Git Commit
@@ -10,10 +10,12 @@ description: Draft repository-aware Conventional Commit messages or create atomi
 Subject: `type(scope): subject`. Types: `feat`, `fix`, `docs`, `refactor`, `test`, `perf`, `style`, `chore`.
 
 - Scope is required when the repo has a module, package, or area for the change. It must match an existing name: a top-level directory, or a name in a package manifest (`package.json` `name`, `go.mod` module path last segment, `Cargo.toml` `[package] name`). If no existing name fits, stop and report; never invent one.
-- Imperative mood, no trailing period, 50 characters or fewer when practical.
+- Imperative mood in English, no trailing period, 50 characters or fewer when practical.
 - Body explains why or impact, and lists every detail as its own `- desc` line when the change has several distinct parts. One line per detail, with no grouping or nesting, and the list does not repeat the scope already in the subject. The `&` form is the exception: its body always lists one `- scope: desc` line per scope, in the same order as the `&` list.
 - Breaking change: `!` before `:` or a `BREAKING CHANGE:` footer.
-- Default language is English. Switch only if the user writes in another language, and use one language for the whole run.
+- Pick the message language once per run, in this order: (1) the language the user asks for in the current request; (2) a language rule in the repo's commit guidance (`AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, `.github/`); (3) the language of the user's request; (4) English. Use the same language for the subject, the body, and every commit in the run.
+- In Chinese, keep `type`, `scope`, `!`, and the format punctuation in ASCII: half-width `(`, `)`, `:` and one space after it. Do not end the subject with `。`, keep it at 25 Chinese characters or fewer, and put one space between Chinese and Latin words.
+- Answer the user, including the A/B question and the report, in the language of the user's request, whatever language the messages use.
 - Leave identifiers, file names, API names, and type names untranslated.
 - No `Co-Authored-By:`, `Signed-off-by:`, or AI attribution unless required. User instructions (CLAUDE.md, the user's own message) and runtime attribution rules take precedence over this default. If they conflict, say so in the report.
 
@@ -39,7 +41,7 @@ Before writing any message, in both modes, check for enforceable rules:
 
 - `commitlint.config.*`, `.commitlintrc*`, or a `commitlint` key in `package.json`
 - `.husky/`, `lefthook.yml`, `.pre-commit-config.yaml`, `.gitlint`, `.githooks/`, `core.hooksPath`
-- `CONTRIBUTING.md` and `.github/` commit guidance
+- `CONTRIBUTING.md`, `AGENTS.md`, `CLAUDE.md`, and `.github/` commit guidance, including any message language rule
 
 If commitlint is configured and installed locally, validate the draft with `npx --no-install commitlint --edit <msg-file>`. Do not install packages to run it. If a rule forbids the required format (for example, a scope-enum that excludes `&`, or a rule against splitting), stop and report the rule and the conflict. Do not silently change the format.
 

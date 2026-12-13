@@ -9,6 +9,7 @@
 
 ### 变更
 
+- `git-commit` 支持中英文提交信息：消息语言按「用户指定 → 仓库规则（`AGENTS.md`、`CLAUDE.md`、`CONTRIBUTING.md`、`.github/`）→ 请求语言 → 英文」判定，补上中文写作约束（`type`/`scope` 与格式标点保持半角、subject 不超过 25 字且不以句号结尾），回复语言与消息语言分开；`description` 增加中文触发词，流程图新增语言判定步骤与中文样例，两份 README 同步
 - `config/skill-links.toml` 与 `manage_skill_links.py`：新增 `[distribution].unlisted = "excluded"` 全局规则，target 只需声明安装集合；`sync` 按该 allowlist 清理目标目录中指向本仓库的多余 managed 链接，包括已删除技能的残留，copy 模式仅在可验证时清理
 - `config/skill-links.toml` 新增 `wiki` profile 与 `[targets.wiki]`，把 `~/llm-wiki/.claude/skills/llm-wiki` 项目级链接纳入分发脚本管理；该目录仍由 wiki 仓库本地忽略
 - `llm-wiki` 真实演练反馈修复：搜索输出新增 `total` / `truncated`，`wiki_page` 的 backlinks 新增 `backlinks_total` / `backlinks_truncated` 不再静默截断，`wikilinks` 输出去重；文档补充 `--offset` 续读、wiki 定义的检索路由优先，以及 wrapper 只覆盖 `wiki_lint` 的额外检查提示；流程图同步治理闸门表述
