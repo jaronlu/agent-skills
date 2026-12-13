@@ -9,3 +9,4 @@
 - `SKILL.md` 保持在 500 行以内，详细内容放进 `references/`；`SKILL.md` 必须直接链接每个 reference，references 之间可以交叉链接但不得形成必须先读的链。
 - `config/skill-links.toml` 用 profile 描述安装/排除集合，target 只引用 profile；每个 target 解析后的 `skills` 与 `excluded` 必须覆盖全部技能。新增技能时在相关 profile 中决定安装或排除。
 - 改动 `skills/` 或 `config/` 后需要 `sync` 到共享目录。先运行 `python3 scripts/manage_skill_links.py sync --dry-run` 确认，再执行 `sync`，最后用 `check` 校验（`validate_skills.py` 与 `manage_skill_links.py` 都需要 Python 3.11+，或安装 `tomli`）。
+- 提交信息使用英文，格式遵循 `CONTRIBUTING.md` 的 Conventional Commits 约定。
