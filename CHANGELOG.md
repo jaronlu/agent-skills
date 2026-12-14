@@ -9,6 +9,7 @@
 
 ### 变更
 
+- `git-commit` 提速改造：新增只读预检脚本 `scripts/preflight.sh`（特殊 HEAD、状态、diffstat、近期 subject、scope 候选、commitlint 与提交指南摘录一次拿全）和提交脚本 `scripts/commit-group.sh`（暂存、临时 index 隔离其他暂存、`-F` 提交、提交后路径核对、清理与消息文件删除一次完成，混合暂存/未暂存内容时阻断）；全部已暂存且单一意图时走快路径，跳过 A/B 提问与分组；SKILL.md 收敛为判断规则，机械步骤交给脚本，流程图同步
 - `git-commit` 合并重复规则，按仓库检查、改动选择、消息撰写和提交核对组织单文件技能，同步流程图。所有自动选入的未跟踪文件使用同一套筛选规则，并在提问和报告中列出被排除的路径；拆分提交时通过临时 index 保留其他暂存内容，提交前后核对路径与分组一致；消息统一写入文件，校验和提交使用同一份内容；消息语言按「本次请求 → 项目规则 → 全局规则 → 提交历史 → 请求语言 → 英文」判定，语言不是来自本次请求时先说明依据，流程图同步记录该顺序。
 - `git-commit` 支持中英文提交信息，补上中文写作约束（`type`/`scope` 与格式标点保持半角、subject 不超过 25 字且不以句号结尾），回复语言与消息语言分开；`description` 增加中文触发词，两份 README 同步
 - `config/skill-links.toml` 与 `manage_skill_links.py`：新增 `[distribution].unlisted = "excluded"` 全局规则，target 只需声明安装集合；`sync` 按该 allowlist 清理目标目录中指向本仓库的多余 managed 链接，包括已删除技能的残留，copy 模式仅在可验证时清理

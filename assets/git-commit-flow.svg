@@ -1,86 +1,89 @@
-<svg viewBox="0 0 680 718" width="680" height="718" xmlns="http://www.w3.org/2000/svg" role="img" font-family="system-ui, -apple-system, sans-serif">
+<svg viewBox="0 0 680 736" width="680" height="736" xmlns="http://www.w3.org/2000/svg" role="img" font-family="system-ui, -apple-system, sans-serif">
 <title>git-commit 工作流程</title>
-<desc>先检查仓库规则，再按草拟消息或创建提交选择改动。两种模式共用分组、写作与消息检查。草拟模式交付消息。提交模式逐组核对路径，创建提交并报告哈希和标题。遇到阻断条件时停止并说明原因。</desc>
+<desc>先运行只读预检脚本一次拿全规则、状态与语言线索，再按草拟消息或创建提交选择改动。全部已暂存且单一意图时走快路径。两种模式共用分组与写作；提交模式每组调用一次提交脚本，隔离其他暂存内容，提交后核对路径，成功报告哈希与标题，遇到阻断条件时停止并说明原因。</desc>
 <defs>
 <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto" markerUnits="strokeWidth">
 <path d="M0 1 L10 5 L0 9 z" fill="#888780"/>
 </marker>
 </defs>
-<rect width="680" height="718" fill="#FFFFFF"/>
+<rect width="680" height="736" fill="#FFFFFF"/>
 
 <rect x="195" y="20" width="290" height="40" rx="8" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="0.5"/>
 <text x="340" y="40" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="500" fill="#2C2C2A">收到提交信息或创建提交的请求</text>
 
 <path d="M340 64 V80" fill="none" stroke="#888780" stroke-width="1.5" marker-end="url(#arrow)"/>
 
-<rect x="40" y="84" width="600" height="56" rx="8" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.5"/>
-<text x="56" y="102" dominant-baseline="central" font-size="14" font-weight="500" fill="#0C447C">① 检查仓库规则</text>
-<text x="56" y="122" dominant-baseline="central" font-size="12" fill="#185FA5">读取提交指南并检查 commitlint 配置。有冲突时停止并报告。</text>
+<rect x="40" y="84" width="600" height="74" rx="8" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.5"/>
+<text x="56" y="102" dominant-baseline="central" font-size="14" font-weight="500" fill="#0C447C">① 预检：一次调用 scripts/preflight.sh（只读）</text>
+<text x="56" y="122" dominant-baseline="central" font-size="12" fill="#185FA5">特殊 HEAD、状态、diffstat、近期 subject、scope 候选、commitlint、提交指南摘录</text>
+<text x="56" y="140" dominant-baseline="central" font-size="12" fill="#185FA5">进行中的合并/变基等操作 → 停止；可执行规则冲突 → 停止并报告</text>
 
-<path d="M340 144 V160" fill="none" stroke="#888780" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M340 158 V174" fill="none" stroke="#888780" stroke-width="1.5" marker-end="url(#arrow)"/>
 
-<rect x="230" y="164" width="220" height="38" rx="8" fill="#FAEEDA" stroke="#854F0B" stroke-width="0.5"/>
-<text x="340" y="183" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="500" fill="#633806">② 选择模式</text>
+<rect x="230" y="178" width="220" height="38" rx="8" fill="#FAEEDA" stroke="#854F0B" stroke-width="0.5"/>
+<text x="340" y="197" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="500" fill="#633806">② 选择模式</text>
 
-<path d="M340 206 V222 H177 V244" fill="none" stroke="#888780" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M340 216 V232 H177 V254" fill="none" stroke="#888780" stroke-width="1.5" marker-end="url(#arrow)"/>
 
-<path d="M340 206 V222 H503 V244" fill="none" stroke="#888780" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M340 216 V232 H503 V254" fill="none" stroke="#888780" stroke-width="1.5" marker-end="url(#arrow)"/>
 
-<rect x="40" y="248" width="274" height="110" rx="8" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.5"/>
-<text x="56" y="266" dominant-baseline="central" font-size="14" font-weight="500" fill="#0C447C">草拟消息</text>
-<text x="56" y="286" dominant-baseline="central" font-size="12" fill="#185FA5">优先使用暂存 diff</text>
-<text x="56" y="304" dominant-baseline="central" font-size="12" fill="#185FA5">无暂存时查看未暂存及未跟踪改动</text>
-<text x="56" y="322" dominant-baseline="central" font-size="12" fill="#185FA5">说明证据来源，保持 Git 状态不变</text>
+<rect x="40" y="258" width="274" height="110" rx="8" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.5"/>
+<text x="56" y="276" dominant-baseline="central" font-size="14" font-weight="500" fill="#0C447C">草拟消息</text>
+<text x="56" y="296" dominant-baseline="central" font-size="12" fill="#185FA5">优先使用暂存 diff</text>
+<text x="56" y="314" dominant-baseline="central" font-size="12" fill="#185FA5">无暂存时查看未暂存及未跟踪改动</text>
+<text x="56" y="332" dominant-baseline="central" font-size="12" fill="#185FA5">说明证据来源，保持 Git 状态不变</text>
 
-<rect x="366" y="248" width="274" height="110" rx="8" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.5"/>
-<text x="382" y="266" dominant-baseline="central" font-size="14" font-weight="500" fill="#0C447C">创建提交</text>
-<text x="382" y="286" dominant-baseline="central" font-size="12" fill="#185FA5">进行中的 Git 操作会阻止提交</text>
-<text x="382" y="304" dominant-baseline="central" font-size="12" fill="#185FA5">仅暂存或无暂存时自动选择</text>
-<text x="382" y="322" dominant-baseline="central" font-size="12" fill="#185FA5">混合状态只问一次 A/B</text>
-<text x="382" y="340" dominant-baseline="central" font-size="12" fill="#185FA5">全选时筛查未跟踪文件</text>
+<rect x="366" y="258" width="274" height="110" rx="8" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.5"/>
+<text x="382" y="276" dominant-baseline="central" font-size="14" font-weight="500" fill="#0C447C">创建提交</text>
+<text x="382" y="296" dominant-baseline="central" font-size="12" fill="#185FA5">仅暂存或无暂存时自动选择</text>
+<text x="382" y="314" dominant-baseline="central" font-size="12" fill="#185FA5">混合状态只问一次 A/B</text>
+<text x="382" y="332" dominant-baseline="central" font-size="12" fill="#185FA5">全选时筛查未跟踪文件</text>
+<text x="382" y="350" dominant-baseline="central" font-size="12" fill="#185FA5">全部已暂存且单一意图 → 快路径</text>
 
-<path d="M177 362 V382 H339 V401" fill="none" stroke="#888780" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M177 368 V388 H339 V407" fill="none" stroke="#888780" stroke-width="1.5" marker-end="url(#arrow)"/>
 
-<path d="M503 362 V382 H341 V401" fill="none" stroke="#888780" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M503 368 V388 H341 V407" fill="none" stroke="#888780" stroke-width="1.5" marker-end="url(#arrow)"/>
 
-<rect x="40" y="405" width="600" height="96" rx="8" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="0.5"/>
-<text x="56" y="423" dominant-baseline="central" font-size="14" font-weight="500" fill="#2C2C2A">③ 按意图分组、写消息并校验</text>
-<text x="56" y="443" dominant-baseline="central" font-size="12" fill="#5F5E5A">独立变更拆分。只能一起回滚的跨 scope 变更用 &amp;。</text>
-<text x="56" y="461" dominant-baseline="central" font-size="12" fill="#5F5E5A">语言顺序：本次请求 → 项目规则 → 全局规则 → 提交历史 → 请求语言 → 英文</text>
-<text x="56" y="479" dominant-baseline="central" font-size="12" fill="#5F5E5A">启用本地 commitlint 时先校验。</text>
+<rect x="40" y="411" width="600" height="96" rx="8" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="0.5"/>
+<text x="56" y="429" dominant-baseline="central" font-size="14" font-weight="500" fill="#2C2C2A">③ 按意图分组、写消息并校验</text>
+<text x="56" y="449" dominant-baseline="central" font-size="12" fill="#5F5E5A">独立变更拆分。只能一起回滚的跨 scope 变更用 &amp;。</text>
+<text x="56" y="467" dominant-baseline="central" font-size="12" fill="#5F5E5A">语言顺序：本次请求 → 项目规则 → 全局规则 → 提交历史 → 请求语言 → 英文</text>
+<text x="56" y="485" dominant-baseline="central" font-size="12" fill="#5F5E5A">快路径跳过分组；启用本地 commitlint 时先校验。</text>
 
-<path d="M134 501 V548" fill="none" stroke="#888780" stroke-width="1.5" marker-end="url(#arrow)"/>
-<text x="142" y="524" dominant-baseline="central" font-size="12" fill="#5F5E5A">草拟模式</text>
+<path d="M134 507 V554" fill="none" stroke="#888780" stroke-width="1.5" marker-end="url(#arrow)"/>
+<text x="142" y="530" dominant-baseline="central" font-size="12" fill="#5F5E5A">草拟模式</text>
 
-<path d="M334 501 V548" fill="none" stroke="#888780" stroke-width="1.5" marker-end="url(#arrow)"/>
-<text x="342" y="524" dominant-baseline="central" font-size="12" fill="#5F5E5A">任一步阻断</text>
+<path d="M334 507 V554" fill="none" stroke="#888780" stroke-width="1.5" marker-end="url(#arrow)"/>
+<text x="342" y="530" dominant-baseline="central" font-size="12" fill="#5F5E5A">任一步阻断</text>
 
-<path d="M555 501 V548" fill="none" stroke="#888780" stroke-width="1.5" marker-end="url(#arrow)"/>
-<text x="547" y="524" text-anchor="end" dominant-baseline="central" font-size="12" fill="#5F5E5A">提交模式</text>
+<path d="M555 507 V554" fill="none" stroke="#888780" stroke-width="1.5" marker-end="url(#arrow)"/>
+<text x="547" y="530" text-anchor="end" dominant-baseline="central" font-size="12" fill="#5F5E5A">提交模式</text>
 
-<rect x="40" y="552" width="188" height="82" rx="8" fill="#EAF3DE" stroke="#3B6D11" stroke-width="0.5"/>
-<text x="56" y="570" dominant-baseline="central" font-size="14" font-weight="500" fill="#173404">草拟结果</text>
-<text x="56" y="590" dominant-baseline="central" font-size="12" fill="#3B6D11">交付提交信息</text>
-<text x="56" y="608" dominant-baseline="central" font-size="12" fill="#3B6D11">说明使用了哪些改动</text>
+<rect x="40" y="558" width="188" height="82" rx="8" fill="#EAF3DE" stroke="#3B6D11" stroke-width="0.5"/>
+<text x="56" y="576" dominant-baseline="central" font-size="14" font-weight="500" fill="#173404">草拟结果</text>
+<text x="56" y="596" dominant-baseline="central" font-size="12" fill="#3B6D11">交付提交信息</text>
+<text x="56" y="614" dominant-baseline="central" font-size="12" fill="#3B6D11">说明使用了哪些改动</text>
 
-<rect x="252" y="552" width="164" height="120" rx="8" fill="#FCE8E8" stroke="#A32D2D" stroke-width="0.5"/>
-<text x="268" y="570" dominant-baseline="central" font-size="14" font-weight="500" fill="#822727">遇到阻断就停止</text>
-<text x="268" y="590" dominant-baseline="central" font-size="12" fill="#A32D2D">密钥、同文件意图混杂</text>
-<text x="268" y="608" dominant-baseline="central" font-size="12" fill="#A32D2D">规则冲突或拒绝消息</text>
-<text x="268" y="626" dominant-baseline="central" font-size="12" fill="#A32D2D">找不到必需的 scope</text>
-<text x="268" y="644" dominant-baseline="central" font-size="12" fill="#A32D2D">报告原因，不绕过钩子</text>
+<rect x="252" y="558" width="164" height="120" rx="8" fill="#FCE8E8" stroke="#A32D2D" stroke-width="0.5"/>
+<text x="268" y="576" dominant-baseline="central" font-size="14" font-weight="500" fill="#822727">遇到阻断就停止</text>
+<text x="268" y="596" dominant-baseline="central" font-size="12" fill="#A32D2D">密钥、同文件意图混杂</text>
+<text x="268" y="614" dominant-baseline="central" font-size="12" fill="#A32D2D">规则冲突或拒绝消息</text>
+<text x="268" y="632" dominant-baseline="central" font-size="12" fill="#A32D2D">找不到必需的 scope</text>
+<text x="268" y="650" dominant-baseline="central" font-size="12" fill="#A32D2D">报告原因，不绕过钩子</text>
 
-<path d="M470 618 H416" fill="none" stroke="#888780" stroke-width="1.5" marker-end="url(#arrow)"/>
-<text x="443" y="604" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#5F5E5A">不一致</text>
+<path d="M470 624 H416" fill="none" stroke="#888780" stroke-width="1.5" marker-end="url(#arrow)"/>
+<text x="443" y="610" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#5F5E5A">不一致</text>
 
-<rect x="470" y="552" width="170" height="82" rx="8" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.5"/>
-<text x="486" y="570" dominant-baseline="central" font-size="14" font-weight="500" fill="#0C447C">④ 提交并逐组核对</text>
-<text x="486" y="590" dominant-baseline="central" font-size="12" fill="#185FA5">前后核对路径</text>
-<text x="486" y="608" dominant-baseline="central" font-size="12" fill="#185FA5">不一致则停止并报告</text>
+<rect x="470" y="558" width="170" height="100" rx="8" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.5"/>
+<text x="486" y="576" dominant-baseline="central" font-size="14" font-weight="500" fill="#0C447C">④ 脚本提交并核对</text>
+<text x="486" y="596" dominant-baseline="central" font-size="12" fill="#185FA5">每组一次调用</text>
+<text x="486" y="614" dominant-baseline="central" font-size="12" fill="#185FA5">commit-group.sh</text>
+<text x="486" y="632" dominant-baseline="central" font-size="12" fill="#185FA5">临时 index 隔离</text>
+<text x="486" y="650" dominant-baseline="central" font-size="12" fill="#185FA5">核对不一致即停止</text>
 
-<path d="M555 638 V657" fill="none" stroke="#888780" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M555 658 V677" fill="none" stroke="#888780" stroke-width="1.5" marker-end="url(#arrow)"/>
 
-<rect x="470" y="661" width="170" height="38" rx="8" fill="#EAF3DE" stroke="#3B6D11" stroke-width="0.5"/>
-<text x="555" y="680" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="500" fill="#173404">报告结果与未提交文件</text>
+<rect x="470" y="681" width="170" height="38" rx="8" fill="#EAF3DE" stroke="#3B6D11" stroke-width="0.5"/>
+<text x="555" y="700" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="500" fill="#173404">报告结果与未提交文件</text>
 
 </svg>
